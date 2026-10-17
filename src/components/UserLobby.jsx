@@ -16,6 +16,7 @@ import { shouldShowInfoOnLobby } from '../lib/infoPage';
 import ReferralCenter from './ReferralCenter';
 import RemainderClaimAction from './RemainderClaimAction';
 import { canShowClaimRemainderButton } from '../lib/remainderClaim';
+import FreeplayTaskModal from './FreeplayTaskModal';
 import { compressImageFile } from '../lib/imageCompress';
 import { formatDeviceDateTime } from '../lib/formatDateTime';
 import PullToRefresh from './PullToRefresh';
@@ -96,6 +97,8 @@ export default function UserLobby({
   const [submittingCashoutDep, setSubmittingCashoutDep] = useState(false);
   const [gameSelectionModalOpen, setGameSelectionModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [freeplayModalOpen, setFreeplayModalOpen] = useState(false);
+  const [freeplayGameTitle, setFreeplayGameTitle] = useState('');
 
   // Auto-trigger game selection modal if player selected an amount before logging in/registering
   useEffect(() => {
@@ -422,6 +425,16 @@ export default function UserLobby({
         : `You will be eligible for freeplay after depositing $${remaining.toFixed(2)} more ($${depositTotalAfter.toFixed(2)} / $25.00).`
     };
   }, [transactions]);
+
+  const lastRejectedFreeplay = useMemo(() => {
+    return (transactions || []).find(
+      (t) =>
+        t.type === 'BONUS' &&
+        (t.code === 'SIGNUP-FREE3' || t.code === 'FREEPLAY') &&
+        (t.status === 'FAILED' || t.status === 'REJECTED' || Boolean(t.rejectionReason))
+    );
+  }, [transactions]);
+  const freeplayRejectionReason = lastRejectedFreeplay?.rejectionReason || lastRejectedFreeplay?.note || '';
 
   const fetchPendingReferrals = () => {
     if (!currentUserEmail) return;
@@ -1513,59 +1526,14 @@ export default function UserLobby({
   };
   const handleDownloadApp = handlePlayGame;
 
-  const handleFreeplayClaim = () => {
-    if (!freeplayGate.canClaim) {
-      showToast(freeplayGate.message || 'You are not eligible for Freeplay right now.', 'info');
+  const handleFreeplayClaim = (gameTitle = '') => {
+    if (!currentUser) {
+      if (onOpenAuthModal) onOpenAuthModal('register');
       return;
     }
-
-    // 2. Check if a game is active — signup freeplay is for ONE game only
-    if (!activeGame) {
-      showToast(
-        freeplayGate.isFirst
-          ? 'Select one game first to claim your signup freeplay on that game only.'
-          : 'Please select a game first to claim your Freeplay!',
-        'info'
-      );
-      document.getElementById('lobby-games-section')?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-
-    // 3. Check if they have a game account for this active game
-    const currentAccount = gameAccounts.find(
-      (acc) => acc.gameTitle.toLowerCase() === activeGame.title.toLowerCase()
-    );
-    if (!currentAccount) {
-      // Auto-submit account request if they don't have one
-      const existingRequest = (accountRequests || []).find(
-        (r) => r.gameTitle && r.gameTitle.toLowerCase() === activeGame.title.toLowerCase() && r.status !== 'REJECTED'
-      );
-      if (!existingRequest) {
-        onRequestAccount(activeGame.title);
-      }
-      showToast(`Account request submitted for ${activeGame.title}! Once your account is created, come back to claim your Freeplay.`, "info");
-      return;
-    }
-
-    if (actionLoading) return;
-    setActionLoading(true);
-    setTimeout(() => setActionLoading(false), 400);
-
-    // 4. Submit the Freeplay request (signup once / deposit re-earn)
-    const isFirstFreeplay = freeplayGate.isFirst;
-    onSubmitTransaction({
-      gameTitle: activeGame.title,
-      type: 'BONUS',
-      amount: 3.00,
-      gateway: isFirstFreeplay ? 'Signup Bonus' : 'Freeplay',
-      code: isFirstFreeplay ? 'SIGNUP-FREE3' : 'FREEPLAY',
-      nameOnTag: currentUser?.name || 'Player',
-      phoneOnTag: '',
-      emailOnTag: currentUserEmail,
-      gameUsername: currentAccount.username,
-      screenshot: ''
-    });
-    // Toast is shown instantly inside onSubmitTransaction (do not double-toast)
+    const targetTitle = typeof gameTitle === 'string' && gameTitle ? gameTitle : (activeGame?.title || '');
+    setFreeplayGameTitle(targetTitle);
+    setFreeplayModalOpen(true);
   };
 
   // Close a promo popup. `permanent` (default) also remembers it so it never
@@ -4385,6 +4353,25 @@ export default function UserLobby({
         onUpdateUser={onUpdateUser}
         showToast={showToast}
       />
+
+      {/* Centered Freeplay Task Modal */}
+      {freeplayModalOpen && (
+        <FreeplayTaskModal
+          isOpen={true}
+          onClose={() => setFreeplayModalOpen(false)}
+          currentUser={currentUser}
+          userEmail={currentUserEmail}
+          defaultGameTitle={freeplayGameTitle || activeGame?.title || ''}
+          games={games}
+          transactions={transactions}
+          gameAccounts={gameAccounts}
+          accountRequests={accountRequests}
+          freeplayGate={freeplayGate}
+          onSubmitTransaction={onSubmitTransaction}
+          showToast={showToast}
+          rejectionReason={freeplayRejectionReason}
+        />
+      )}
     </div>
   );
 }

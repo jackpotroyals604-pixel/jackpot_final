@@ -1261,6 +1261,50 @@ export async function POST(req) {
       }));
     }
 
+    let autoAccountCreated = false;
+    let autoAccountRequestId = '';
+    if (!isCancelledOrTimedOut && isFreeplayBonus && txObject.gameTitle) {
+      try {
+        const cleanTitle = String(txObject.gameTitle).trim();
+        const titleRegex = new RegExp(`^${cleanTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+        const existingAccount = await db.collection('gameAccounts').findOne({
+          userEmail: txObject.userEmail,
+          gameTitle: titleRegex
+        });
+
+        if (!existingAccount) {
+          const existingPending = await db.collection('accountRequests').findOne({
+            userEmail: txObject.userEmail,
+            status: 'PENDING',
+            gameTitle: titleRegex
+          });
+
+          if (!existingPending) {
+            autoAccountRequestId = (Date.now() + Math.floor(Math.random() * 100)).toString();
+            writeOps.push(db.collection('accountRequests').insertOne({
+              id: autoAccountRequestId,
+              gameTitle: cleanTitle,
+              userEmail: txObject.userEmail,
+              status: 'PENDING',
+              date: new Date().toISOString(),
+              createdAt: new Date().toISOString(),
+              distributorId: distId || '',
+              distributorType: distType || '',
+              distributorName: distName || '',
+              freeplayPending: true,
+              freeplayTransactionId: txObject.id,
+              freeplayAmount: parseFloat(txObject.amount || 3),
+              hasScreenshot: Boolean(txObject.screenshot),
+              note: 'Auto-created via Freeplay Verification Task'
+            }));
+            autoAccountCreated = true;
+          }
+        }
+      } catch (checkAccErr) {
+        console.error('Error auto-creating account request for freeplay:', checkAccErr);
+      }
+    }
+
     if (!isCancelledOrTimedOut && isFreeplayBonus) {
       writeOps.push(notificationsCollection.insertOne({
         id: Date.now().toString() + Math.floor(Math.random() * 100).toString(),
@@ -1276,11 +1320,20 @@ export async function POST(req) {
         timestamp: new Date().toISOString(),
         transactionId: txObject.id,
         distributorId: distId,
-        distributorType: distType
+        distributorType: distType,
+        screenshot: txObject.screenshot || '',
+        hasScreenshot: Boolean(txObject.screenshot),
+        autoAccountCreated: Boolean(autoAccountCreated),
+        note: autoAccountCreated ? 'New account auto-requested in Requests tab' : (txObject.note || ''),
+        holdNote: autoAccountCreated ? 'Allot game account credentials first in Requests tab' : ''
       }));
     }
 
     await Promise.all(writeOps);
+
+    if (autoAccountCreated) {
+      publishAdminEvent('requests', { distributorId: distId || '' });
+    }
 
     // Alert Jackpot Portal + owning Distributor APK — never touches player promo push.
     if (!isCancelledOrTimedOut) {
@@ -1342,7 +1395,7 @@ export async function POST(req) {
 // PUT update transaction status (Admin action - approve/decline)
 export async function PUT(req) {
   try {
-    const { id, status, note, payoutSent, payoutHold, processedBy, payoutProof, remainderWaitHours, remainderWaitMinutes } = await req.json();
+    const { id, status, note, rejectionReason, payoutSent, payoutHold, processedBy, payoutProof, remainderWaitHours, remainderWaitMinutes } = await req.json();
 
     if (!id || !status) {
       return NextResponse.json({ success: false, message: 'Transaction ID and status are required.' }, { status: 400 });
@@ -1407,6 +1460,9 @@ export async function PUT(req) {
     if (finalStatus === 'FAILED' || finalStatus === 'REJECTED') {
       updateFields.payoutHold = 0;
       updateFields.remainderPaid = true;
+      const effectiveReason = rejectionReason || note || 'Declined by Admin';
+      updateFields.rejectionReason = String(effectiveReason);
+      updateFields.note = String(effectiveReason);
     }
     if (processedBy !== undefined) {
       updateFields.approvedBy = processedBy;

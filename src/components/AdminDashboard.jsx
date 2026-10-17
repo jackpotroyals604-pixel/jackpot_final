@@ -1224,6 +1224,7 @@ export default function AdminDashboard({
               {activeTab === 'coins' && hasAccess('coins') && (
                 <CoinsAllotmentTab
                   onUpdateCoinsNotification={onUpdateCoinsNotification}
+                  onInspectProof={onInspectProof}
                   completedActionIds={completedActionIds}
                   processingIds={processingIds}
                   wrapAction={wrapAction}

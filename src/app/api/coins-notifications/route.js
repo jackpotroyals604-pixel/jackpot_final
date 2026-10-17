@@ -674,10 +674,12 @@ export async function PUT(req) {
           id: { $in: [originalNoti.transactionId, String(originalNoti.transactionId)] }
         });
         if (parentTx) {
+          const effectiveReason = holdNote || (status === 'CANCELLED' ? 'Cancelled by Administrator.' : 'Declined by Administrator.');
           const txUpdate = {
-            note: holdNote || (status === 'CANCELLED' ? 'Cancelled by Administrator.' : 'Declined by Administrator.'),
+            note: effectiveReason,
+            rejectionReason: effectiveReason,
             allottedBy: processedBy || originalNoti.processedBy || 'system',
-            coinsHoldNote: holdNote || (status === 'CANCELLED' ? 'Cancelled by Administrator.' : 'Declined by Administrator.'),
+            coinsHoldNote: effectiveReason,
             coinsHoldAt: new Date().toISOString()
           };
           if (originalNoti.totalCoins < 0 || status === 'CANCELLED') {

@@ -480,8 +480,11 @@ export default function AdminPage({ portalName, forcedRole }) {
     }
   };
 
-  const handleFailTransaction = async (txId) => {
-    const feedbackMsg = window.prompt('Enter reason for rejection/failure:', 'Payment not received');
+  const handleFailTransaction = async (txId, customReason = null) => {
+    let feedbackMsg = customReason;
+    if (feedbackMsg === null) {
+      feedbackMsg = window.prompt('Enter reason for rejection/failure:', 'Payment not received');
+    }
     if (feedbackMsg === null) return;
 
     setCompletedActionIds(prev => ({ ...prev, [txId]: true }));
@@ -489,7 +492,13 @@ export default function AdminPage({ portalName, forcedRole }) {
       const response = await fetch('/api/transactions', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: txId, status: 'FAILED', note: feedbackMsg || 'Declined by Admin', processedBy: adminUser?.email || 'admin' })
+        body: JSON.stringify({
+          id: txId,
+          status: 'FAILED',
+          note: feedbackMsg || 'Declined by Admin',
+          rejectionReason: feedbackMsg || 'Declined by Admin',
+          processedBy: adminUser?.email || 'admin'
+        })
       });
       const data = await response.json();
       if (data.success) {

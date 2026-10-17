@@ -7,6 +7,7 @@ import { formatDeviceDateTime } from '../../lib/formatDateTime';
 
 export default function CoinsAllotmentTab({
   onUpdateCoinsNotification,
+  onInspectProof,
   completedActionIds = {},
   processingIds,
   wrapAction,
@@ -235,6 +236,16 @@ export default function CoinsAllotmentTab({
                           ⚠️ FREEPLAY WIN: MAX PAYOUT $30
                         </div>
                       )}
+                      {noti.isFreeplay && (
+                        <div style={{ fontSize: '0.62rem', color: '#ec4899', background: 'rgba(236, 72, 153, 0.12)', border: '1px solid rgba(236, 72, 153, 0.3)', padding: '0.15rem 0.35rem', borderRadius: '4px', fontWeight: 'bold' }}>
+                          📸 INBOX SCREENSHOT TASK
+                        </div>
+                      )}
+                      {noti.autoAccountCreated && (
+                        <div style={{ fontSize: '0.62rem', color: '#00f0ff', background: 'rgba(0, 240, 255, 0.12)', border: '1px solid rgba(0, 240, 255, 0.3)', padding: '0.15rem 0.35rem', borderRadius: '4px', fontWeight: 'bold' }}>
+                          ⚡ ACCOUNT AUTO-REQUESTED
+                        </div>
+                      )}
                     </div>
                     {noti.holdNote && (
                       <div style={{ fontSize: '0.65rem', color: '#f59e0b', marginTop: '0.25rem', maxWidth: '200px', whiteSpace: 'normal', fontStyle: 'italic' }}>
@@ -319,7 +330,7 @@ export default function CoinsAllotmentTab({
                   <td>
                     {noti.status === 'PENDING' || noti.status === 'CLAIM_REQUESTED' || noti.status === 'HOLD' ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: '150px' }}>
-                        <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                           <button
                             disabled={processingIds[noti.id]}
                             onClick={wrapAction(noti.id, () => handleUpdate(noti.id, 'COMPLETED', true))}
@@ -329,6 +340,43 @@ export default function CoinsAllotmentTab({
                             {processingIds[noti.id] ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-circle-check"></i>}
                             <span style={{ fontSize: '0.65rem' }}>DONE</span>
                           </button>
+
+                          {/* View Proof Button */}
+                          {onInspectProof && (noti.transactionId || noti.screenshot || noti.hasScreenshot || noti.isFreeplay) && (
+                            <button
+                              type="button"
+                              onClick={() => onInspectProof(noti.screenshot, noti.transactionId, 'screenshot', {
+                                userEmail: noti.userEmail,
+                                amount: noti.isFreeplay ? noti.totalCoins : noti.depositAmount,
+                                gameTitle: noti.gameTitle,
+                                gateway: noti.isFreeplay ? 'Freeplay Task Screenshot' : (noti.gateway || 'Deposit Proof'),
+                                noteCode: noti.noteCode
+                              })}
+                              className="submit-btn"
+                              style={{
+                                background: (noti.isFreeplay || noti.bonusApplied === -3)
+                                  ? 'linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)'
+                                  : 'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
+                                color: '#fff',
+                                margin: 0,
+                                padding: '0.35rem 0.5rem',
+                                width: 'auto',
+                                display: 'inline-flex',
+                                gap: '0.25rem',
+                                alignItems: 'center',
+                                fontWeight: 800,
+                                fontSize: '0.65rem',
+                                borderRadius: '6px',
+                                boxShadow: (noti.isFreeplay || noti.bonusApplied === -3)
+                                  ? '0 0 10px rgba(236, 72, 153, 0.35)'
+                                  : 'none'
+                              }}
+                              title={noti.isFreeplay ? "View Freeplay Spam-to-Inbox Screenshot Proof" : "View payment screenshot proof"}
+                            >
+                              <i className="fa-solid fa-camera" />
+                              <span>{noti.isFreeplay ? 'VIEW PROOF' : 'PROOF'}</span>
+                            </button>
+                          )}
                           
                           {(noti.status === 'PENDING' || noti.status === 'CLAIM_REQUESTED') && (
                             <>
