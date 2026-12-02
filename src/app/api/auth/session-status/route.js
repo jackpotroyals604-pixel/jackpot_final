@@ -62,6 +62,20 @@ export async function GET(req) {
         return NextResponse.json({ success: true, valid: false, reason: 'suspended' });
       }
 
+      const presence = searchParams.get('presence');
+      const role = String(user.role || 'user').toLowerCase();
+      if ((presence === '1' || presence === '0') && role === 'user') {
+        try {
+          await db.collection('playerPresence').updateOne(
+            { email },
+            { $set: { email, lastSeenAt: new Date(), online: presence === '1' } },
+            { upsert: true }
+          );
+        } catch (presenceErr) {
+          console.error('Player presence update failed:', presenceErr);
+        }
+      }
+
       const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '';
       const userAgent = req.headers.get('user-agent') || '';
       trackDeviceSession(db, {

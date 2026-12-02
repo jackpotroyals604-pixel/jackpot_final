@@ -5,6 +5,26 @@ import { registerNativeBackHandler } from '../../lib/nativeBack';
 import { ImageLightbox } from '../Modals';
 import { formatDeviceTime } from '../../lib/formatDateTime';
 
+const ONLINE_MS = 90000;
+
+function isPlayerOnline(chat) {
+  const seen = chat?.lastSeenAt ? new Date(chat.lastSeenAt).getTime() : 0;
+  return Boolean(chat?.isOnline) && seen > 0 && Date.now() - seen < ONLINE_MS;
+}
+
+function formatLastOnline(value) {
+  const d = value ? new Date(value) : null;
+  if (!d || Number.isNaN(d.getTime())) return 'Last online: not yet';
+  const day = d.toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+  const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return `Last online: ${day}, ${time}`;
+}
+
 export default function SupportTab({ adminUser }) {
   const [chatSearch, setChatSearch] = useState('');
   const [activeChatEmail, setActiveChatEmail] = useState(null);
@@ -22,6 +42,12 @@ export default function SupportTab({ adminUser }) {
   const [isSendingReply, setIsSendingReply] = useState(false);
 
   const quickEmojis = ['🎰', '🔥', '💰', '👍', '👑', '💎', '🚀', '❤️', '😂'];
+  const [presenceTick, setPresenceTick] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setPresenceTick((n) => n + 1), 5000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const distQueryParam = adminUser?.distributorId ? `&adminDistributorId=${adminUser.distributorId}` : '';
 
@@ -144,7 +170,9 @@ export default function SupportTab({ adminUser }) {
       name: resolveDisplayName(c.email || c.userEmail, c.name || c.playerName),
       lastMessage: c.lastMessage || '',
       timestamp: c.timestamp,
-      unread: !!c.unread
+      unread: !!c.unread,
+      lastSeenAt: c.lastSeenAt || null,
+      isOnline: !!c.isOnline
     })).filter((c) => c.email);
   }
 
@@ -690,8 +718,19 @@ export default function SupportTab({ adminUser }) {
                   gap: '0.75rem'
                 }}
               >
-                <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: activeChatEmail === chat.email ? 'rgba(255,215,0,0.2)' : 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: activeChatEmail === chat.email ? 'var(--gold-primary)' : 'var(--text-muted)', fontSize: '0.9rem', flexShrink: 0 }}>
+                <div style={{ position: 'relative', width: '36px', height: '36px', borderRadius: '50%', background: activeChatEmail === chat.email ? 'rgba(255,215,0,0.2)' : 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: activeChatEmail === chat.email ? 'var(--gold-primary)' : 'var(--text-muted)', fontSize: '0.9rem', flexShrink: 0 }}>
                   <i className="fa-solid fa-circle-user"></i>
+                  <span style={{
+                    position: 'absolute',
+                    right: 0,
+                    bottom: 0,
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    background: presenceTick >= 0 && isPlayerOnline(chat) ? '#22c55e' : '#94a3b8',
+                    border: '2px solid #111',
+                    boxShadow: presenceTick >= 0 && isPlayerOnline(chat) ? '0 0 6px #22c55e' : 'none'
+                  }} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -716,6 +755,9 @@ export default function SupportTab({ adminUser }) {
                   <span style={{ fontSize: '0.675rem', color: 'var(--text-muted)', display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', marginTop: '0.15rem' }}>
                     {chat.lastMessage}
                   </span>
+                  <span style={{ fontSize: '0.62rem', color: presenceTick >= 0 && isPlayerOnline(chat) ? '#86efac' : '#94a3b8', display: 'block', marginTop: '0.18rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {formatLastOnline(chat.lastSeenAt)}
+                  </span>
                 </div>
               </div>
             ))
@@ -735,8 +777,19 @@ export default function SupportTab({ adminUser }) {
                 <i className="fa-solid fa-chevron-left"></i> Chats
               </button>
               <div className="support-chat-player-meta" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flex: 1, minWidth: 0 }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,215,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold-primary)', border: '1px solid rgba(255,215,0,0.2)', flexShrink: 0 }}>
+                <div style={{ position: 'relative', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,215,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold-primary)', border: '1px solid rgba(255,215,0,0.2)', flexShrink: 0 }}>
                   <i className="fa-solid fa-user" style={{ fontSize: '1rem' }}></i>
+                  <span style={{
+                    position: 'absolute',
+                    right: -1,
+                    bottom: -1,
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    background: presenceTick >= 0 && isPlayerOnline(conversations.find((c) => c.email === String(activeChatEmail || '').toLowerCase()) || {}) ? '#22c55e' : '#94a3b8',
+                    border: '2px solid #111',
+                    boxShadow: presenceTick >= 0 && isPlayerOnline(conversations.find((c) => c.email === String(activeChatEmail || '').toLowerCase()) || {}) ? '0 0 6px #22c55e' : 'none'
+                  }} />
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <h4 style={{ fontSize: '0.85rem', color: '#fff', fontWeight: 'bold', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -744,6 +797,9 @@ export default function SupportTab({ adminUser }) {
                   </h4>
                   <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {activeChatEmail}
+                  </span>
+                  <span style={{ fontSize: '0.62rem', color: '#94a3b8', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {formatLastOnline((conversations.find((c) => c.email === String(activeChatEmail || '').toLowerCase()) || {}).lastSeenAt)}
                   </span>
                 </div>
               </div>

@@ -281,14 +281,24 @@ export async function GET(req) {
     );
 
     const nameByEmail = {};
+    const presenceByEmail = {};
     if (emails.length > 0) {
-      const users = await db
-        .collection('users')
-        .find({ email: { $in: emails } })
-        .project({ email: 1, name: 1 })
-        .toArray();
+      const [users, presenceRows] = await Promise.all([
+        db.collection('users').find({ email: { $in: emails } }).project({ email: 1, name: 1 }).toArray(),
+        db.collection('playerPresence').find({ email: { $in: emails } }).project({ email: 1, lastSeenAt: 1, online: 1 }).toArray()
+      ]);
       users.forEach((u) => {
         if (u.email) nameByEmail[u.email.toLowerCase().trim()] = (u.name || '').trim();
+      });
+      const now = Date.now();
+      presenceRows.forEach((row) => {
+        const key = String(row.email || '').toLowerCase().trim();
+        if (!key) return;
+        const seen = row.lastSeenAt ? new Date(row.lastSeenAt).getTime() : 0;
+        presenceByEmail[key] = {
+          lastSeenAt: seen ? new Date(seen).toISOString() : null,
+          isOnline: Boolean(row.online) && seen > 0 && now - seen < 90000
+        };
       });
     }
 
@@ -309,6 +319,7 @@ export async function GET(req) {
       const preview =
         (g.lastMessage && String(g.lastMessage).trim()) ||
         (g.lastAttachment ? '[Image]' : '');
+      const presence = presenceByEmail[emailKey] || { lastSeenAt: null, isOnline: false };
       return {
         email: emailKey,
         userEmail: emailKey,
@@ -316,7 +327,9 @@ export async function GET(req) {
         playerName,
         lastMessage: preview,
         timestamp: g.timestamp,
-        unread: !!g.unread
+        unread: !!g.unread,
+        lastSeenAt: presence.lastSeenAt,
+        isOnline: presence.isOnline
       };
     });
 

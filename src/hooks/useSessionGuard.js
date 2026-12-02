@@ -37,7 +37,7 @@ function isClientProtectedSuperAdmin(email) {
  * While logged in, poll session-status. If the account was deleted (or revoked),
  * wipe local sessions and hard-redirect to login — even if they never clicked Logout.
  */
-export default function useSessionGuard(email, { redirectTo = '/login', intervalMs = 2500 } = {}) {
+export default function useSessionGuard(email, { redirectTo = '/login', intervalMs = 2500, trackPresence = false } = {}) {
   const redirectingRef = useRef(false);
 
   useEffect(() => {
@@ -62,12 +62,19 @@ export default function useSessionGuard(email, { redirectTo = '/login', interval
       window.location.replace(`${redirectTo}${q}`);
     };
 
-    const check = async () => {
+    const check = async (forcedPresence) => {
       if (cancelled || redirectingRef.current) return;
       try {
         const { deviceId, deviceFingerprint, hardwareFingerprint } = getDevicePayload();
+        let presence = '';
+        if (trackPresence) {
+          // Stay online while the lobby tab is open, even if it is in the background.
+          // Offline is only sent when this lobby screen actually closes.
+          presence = forcedPresence === '0' ? '0' : '1';
+        }
+        const presenceQuery = presence ? `&presence=${presence}` : '';
         const res = await fetch(
-          `/api/auth/session-status?email=${encodeURIComponent(cleanEmail)}&deviceId=${encodeURIComponent(deviceId)}&deviceFingerprint=${encodeURIComponent(deviceFingerprint)}&hardwareFingerprint=${encodeURIComponent(hardwareFingerprint || '')}`,
+          `/api/auth/session-status?email=${encodeURIComponent(cleanEmail)}&deviceId=${encodeURIComponent(deviceId)}&deviceFingerprint=${encodeURIComponent(deviceFingerprint)}&hardwareFingerprint=${encodeURIComponent(hardwareFingerprint || '')}${presenceQuery}`,
           { cache: 'no-store' }
         );
         const data = await res.json().catch(() => null);
@@ -92,6 +99,16 @@ export default function useSessionGuard(email, { redirectTo = '/login', interval
       cancelled = true;
       if (timer) window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
+      if (!trackPresence) return;
+      try {
+        const { deviceId, deviceFingerprint, hardwareFingerprint } = getDevicePayload();
+        fetch(
+          `/api/auth/session-status?email=${encodeURIComponent(cleanEmail)}&deviceId=${encodeURIComponent(deviceId)}&deviceFingerprint=${encodeURIComponent(deviceFingerprint)}&hardwareFingerprint=${encodeURIComponent(hardwareFingerprint || '')}&presence=0`,
+          { cache: 'no-store', keepalive: true }
+        ).catch(() => {});
+      } catch {
+        /* ignore */
+      }
     };
-  }, [email, redirectTo, intervalMs]);
+  }, [email, redirectTo, intervalMs, trackPresence]);
 }

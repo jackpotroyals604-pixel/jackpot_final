@@ -102,7 +102,8 @@ export default function Home() {
   // Player / any deleted account: force logout while lobby is open.
   useSessionGuard(view === 'lobby' ? session?.email : null, {
     redirectTo: '/login',
-    intervalMs: 3000
+    intervalMs: 3000,
+    trackPresence: true
   });
 
   // Overlay states
