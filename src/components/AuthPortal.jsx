@@ -10,11 +10,11 @@ import { getDevicePayload } from '../lib/deviceId';
 import SignupBonusModal from './SignupBonusCard';
 import { DeviceAlertModal } from './Modals';
 
-const DEFAULT_LOGIN_BG = '/jackpot_royals_bg.png';
+const CHRISTMAS_HOME_BG = '/christmas/home-bg.jpg';
 
 /** Safe CSS url() — data: base64 must be quoted or mobile background silently fails. */
 function cssBgUrl(raw) {
-  const src = String(raw || DEFAULT_LOGIN_BG).trim() || DEFAULT_LOGIN_BG;
+  const src = String(raw || CHRISTMAS_HOME_BG).trim() || CHRISTMAS_HOME_BG;
   const escaped = src.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   return `url("${escaped}")`;
 }
@@ -74,8 +74,7 @@ export default function AuthPortal({
   frontendSettings = {}
 }) {
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || 'your_google_client_id_here';
-  const loginBgUrl = frontendSettings.loginBgUrl || DEFAULT_LOGIN_BG;
-  const loginBgCss = cssBgUrl(loginBgUrl);
+  const loginBgCss = cssBgUrl(CHRISTMAS_HOME_BG);
   const showInfoLinks = shouldShowInfoOnAuth(frontendSettings);
 
   // Detect Facebook/Messenger In-App WebView
@@ -796,11 +795,16 @@ export default function AuthPortal({
 
   return (
     <div
-      className="auth-page-wrapper"
+      className="auth-page-wrapper xmas-home"
       style={{ '--auth-login-bg': loginBgCss }}
     >
       {/* Mobile full-bleed background (data URLs work more reliably on a real element) */}
       <div className="auth-mobile-bg" aria-hidden="true" style={{ backgroundImage: loginBgCss }} />
+
+      <div className="xmas-lights" aria-hidden="true" />
+      <div className="xmas-snow" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => <span key={i} />)}
+      </div>
 
       {/* Left Graphic Panel (Desktop only) */}
       <div className="auth-graphic-panel" style={{ backgroundImage: loginBgCss, backgroundSize: 'cover', backgroundPosition: 'center center', backgroundRepeat: 'no-repeat' }}></div>
@@ -833,6 +837,10 @@ export default function AuthPortal({
             <span className="brand-text-1">JACKPOT</span>
             <span className="brand-text-2">ROYALS</span>
           </h2>
+        </div>
+
+        <div className="xmas-poster">
+          <img src={CHRISTMAS_HOME_BG} alt="Christmas hall with ornaments, snow, and gold lights" />
         </div>
 
         {/* Auth Card wrapper */}

@@ -1709,7 +1709,11 @@ export default function UserLobby({
   const eligibleForSignupBonus = isFirstAccount && !hasClaimedBonus;
 
   return (
-    <div id="view-user-dashboard" className="player-lobby-shell">
+    <div id="view-user-dashboard" className="player-lobby-shell xmas-lobby">
+      <div className="xmas-lobby-lights" aria-hidden="true" />
+      <div className="xmas-snow" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => <span key={i} />)}
+      </div>
       <OfflineBanner />
       {/* Dynamic Header */}
       <header className="dashboard-header">

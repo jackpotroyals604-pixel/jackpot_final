@@ -177,7 +177,7 @@ body {
 }
 
 .auth-page-wrapper {
-  --auth-login-bg: url('/jackpot_royals_bg.png');
+  --auth-login-bg: url('/christmas/home-bg.jpg');
   display: flex;
   flex-direction: row;
   min-height: 100vh;
@@ -188,7 +188,7 @@ body {
 
 .auth-graphic-panel {
   width: 55%;
-  background: url('/jackpot_royals_bg.png') no-repeat center center / cover;
+  background: url('/christmas/home-bg.jpg') no-repeat center center / cover;
   position: relative;
 }
 
@@ -6185,5 +6185,301 @@ html.player-native-shell .player-lobby-scroll {
     font-size: 0.88rem;
     padding: 0.75rem 1rem;
   }
+}
+
+/* =========================================================================
+   CHRISTMAS HOME
+   ========================================================================= */
+.xmas-home .auth-graphic-panel::after {
+  background: linear-gradient(90deg, rgba(4, 16, 12, 0.05) 40%, rgba(6, 18, 14, 0.62) 100%);
+}
+
+.xmas-home .auth-form-panel {
+  background: linear-gradient(180deg, rgba(7, 28, 18, 0.78) 0%, rgba(16, 8, 14, 0.82) 100%);
+  border-left: 1px solid rgba(255, 215, 0, 0.22);
+}
+
+.xmas-home .header-banner {
+  background: linear-gradient(135deg, rgba(110, 16, 28, 0.88), rgba(10, 46, 28, 0.88));
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(255, 215, 0, 0.08);
+}
+
+.xmas-home .banner-desc {
+  color: rgba(255, 244, 220, 0.82);
+}
+
+.xmas-home .logo-glow {
+  box-shadow: 0 0 22px #c41e3a;
+}
+
+.xmas-home .brand-text-2 {
+  background: linear-gradient(135deg, #fff6d0 0%, #ffd700 42%, #c9a227 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.xmas-home .auth-card {
+  background: rgba(8, 24, 18, 0.82);
+  border-color: rgba(255, 215, 0, 0.32);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(196, 30, 58, 0.12);
+}
+
+.xmas-home .auth-card:hover {
+  border-color: rgba(255, 215, 0, 0.55);
+}
+
+.xmas-home .glow-border-layer {
+  height: 5px;
+  background: linear-gradient(90deg, #c41e3a, #ffd700, #1f8a45, #fff6d0, #c41e3a);
+  background-size: 220% auto;
+}
+
+.xmas-home .slanted-green-btn {
+  background: linear-gradient(90deg, #e11d48 0%, #9f1239 100%) !important;
+  color: #fff8ea !important;
+  box-shadow: 0 0 18px rgba(225, 29, 72, 0.45) !important;
+}
+
+.xmas-home .slanted-green-btn:hover {
+  box-shadow: 0 0 26px rgba(255, 215, 0, 0.45) !important;
+}
+
+.xmas-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  z-index: 30;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 6% 78%, #ff4d6d 0 5px, transparent 6px),
+    radial-gradient(circle at 14% 70%, #ffd700 0 5px, transparent 6px),
+    radial-gradient(circle at 22% 82%, #4ade80 0 5px, transparent 6px),
+    radial-gradient(circle at 30% 68%, #fb7185 0 5px, transparent 6px),
+    radial-gradient(circle at 38% 80%, #fde68a 0 5px, transparent 6px),
+    radial-gradient(circle at 46% 70%, #22c55e 0 5px, transparent 6px),
+    radial-gradient(circle at 54% 82%, #ff4d6d 0 5px, transparent 6px),
+    radial-gradient(circle at 62% 68%, #ffd700 0 5px, transparent 6px),
+    radial-gradient(circle at 70% 80%, #4ade80 0 5px, transparent 6px),
+    radial-gradient(circle at 78% 70%, #fb7185 0 5px, transparent 6px),
+    radial-gradient(circle at 86% 82%, #fde68a 0 5px, transparent 6px),
+    radial-gradient(circle at 94% 70%, #22c55e 0 5px, transparent 6px);
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.55));
+  animation: xmas-twinkle 1.8s ease-in-out infinite;
+}
+
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.xmas-snow span {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.8;
+  animation: xmas-fall linear infinite;
+}
+
+.xmas-snow span:nth-child(1) { left: 6%; animation-duration: 9s; animation-delay: -1s; }
+.xmas-snow span:nth-child(2) { left: 14%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: -4s; }
+.xmas-snow span:nth-child(3) { left: 22%; animation-duration: 8s; animation-delay: -2s; }
+.xmas-snow span:nth-child(4) { left: 31%; width: 5px; height: 5px; animation-duration: 11s; animation-delay: -6s; }
+.xmas-snow span:nth-child(5) { left: 39%; animation-duration: 10s; animation-delay: -3s; }
+.xmas-snow span:nth-child(6) { left: 47%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: -8s; }
+.xmas-snow span:nth-child(7) { left: 55%; animation-duration: 9.5s; animation-delay: -5s; }
+.xmas-snow span:nth-child(8) { left: 63%; width: 5px; height: 5px; animation-duration: 12.5s; animation-delay: -1.5s; }
+.xmas-snow span:nth-child(9) { left: 71%; animation-duration: 8.5s; animation-delay: -7s; }
+.xmas-snow span:nth-child(10) { left: 78%; width: 4px; height: 4px; animation-duration: 11.5s; animation-delay: -3.5s; }
+.xmas-snow span:nth-child(11) { left: 84%; animation-duration: 10.5s; animation-delay: -9s; }
+.xmas-snow span:nth-child(12) { left: 91%; width: 5px; height: 5px; animation-duration: 9s; animation-delay: -2.5s; }
+.xmas-snow span:nth-child(13) { left: 18%; animation-duration: 14s; animation-delay: -10s; }
+.xmas-snow span:nth-child(14) { left: 48%; width: 4px; height: 4px; animation-duration: 7.5s; animation-delay: -4.5s; }
+.xmas-snow span:nth-child(15) { left: 67%; animation-duration: 13.5s; animation-delay: -6.5s; }
+.xmas-snow span:nth-child(16) { left: 96%; width: 3px; height: 3px; animation-duration: 8s; animation-delay: -0.5s; }
+
+@keyframes xmas-fall {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 0.85; }
+  100% { transform: translateY(100vh); opacity: 0.2; }
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.xmas-poster {
+  width: 100%;
+  max-width: 420px;
+  margin: -0.35rem 0 1.25rem;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  aspect-ratio: 16 / 9;
+}
+
+.xmas-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+@media (max-width: 992px) {
+  .xmas-home.auth-page-wrapper::before {
+    background: linear-gradient(180deg, rgba(6, 20, 14, 0.18) 0%, rgba(8, 16, 14, 0.72) 48%, rgba(8, 10, 14, 0.9) 100%);
+  }
+
+  .xmas-home .auth-form-panel {
+    background: transparent;
+  }
+}
+
+/* Lobby home — Christmas chrome. Admin copy and images stay as set. */
+.xmas-lobby {
+  position: relative;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(6, 16, 12, 0.72) 0%, rgba(8, 10, 16, 0.84) 100%),
+    url('/christmas/home-bg.jpg') center top / cover no-repeat;
+}
+
+.xmas-lobby-lights {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  height: 0;
+  pointer-events: none;
+}
+
+.xmas-lobby-lights::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16px;
+  background:
+    radial-gradient(circle at 5% 80%, #ff4d6d 0 4px, transparent 5px),
+    radial-gradient(circle at 12% 70%, #ffd700 0 4px, transparent 5px),
+    radial-gradient(circle at 19% 84%, #4ade80 0 4px, transparent 5px),
+    radial-gradient(circle at 26% 68%, #fb7185 0 4px, transparent 5px),
+    radial-gradient(circle at 33% 82%, #fde68a 0 4px, transparent 5px),
+    radial-gradient(circle at 40% 70%, #22c55e 0 4px, transparent 5px),
+    radial-gradient(circle at 47% 84%, #ff4d6d 0 4px, transparent 5px),
+    radial-gradient(circle at 54% 68%, #ffd700 0 4px, transparent 5px),
+    radial-gradient(circle at 61% 82%, #4ade80 0 4px, transparent 5px),
+    radial-gradient(circle at 68% 70%, #fb7185 0 4px, transparent 5px),
+    radial-gradient(circle at 75% 84%, #fde68a 0 4px, transparent 5px),
+    radial-gradient(circle at 82% 70%, #22c55e 0 4px, transparent 5px),
+    radial-gradient(circle at 89% 82%, #ff4d6d 0 4px, transparent 5px),
+    radial-gradient(circle at 96% 70%, #ffd700 0 4px, transparent 5px);
+  filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.55));
+  animation: xmas-twinkle 1.8s ease-in-out infinite;
+}
+
+.xmas-lobby .xmas-snow {
+  position: fixed;
+  z-index: 40;
+}
+
+.xmas-lobby .dashboard-header {
+  background: linear-gradient(90deg, rgba(72, 10, 20, 0.94), rgba(8, 42, 26, 0.94));
+  border-bottom: 1px solid rgba(255, 215, 0, 0.38);
+}
+
+.xmas-lobby .lobby-nav-btn {
+  border-color: rgba(255, 215, 0, 0.28);
+}
+
+.xmas-lobby .hero-promo-block {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 215, 0, 0.48);
+  background:
+    linear-gradient(115deg, rgba(10, 22, 16, 0.86) 8%, rgba(48, 10, 18, 0.62) 58%, rgba(8, 28, 18, 0.42) 100%),
+    url('/christmas/home-bg.jpg') center / cover no-repeat;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 24px rgba(196, 30, 58, 0.16);
+}
+
+.xmas-lobby .trust-pill {
+  background: rgba(8, 28, 18, 0.55);
+  border-color: rgba(255, 215, 0, 0.32);
+  color: #fff6df;
+}
+
+.xmas-lobby .freeplay-card,
+.xmas-lobby .freeplay-card--with-flyer {
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42), 0 0 22px rgba(196, 30, 58, 0.18);
+}
+
+.xmas-lobby .freeplay-flyer-footer {
+  background: linear-gradient(180deg, rgba(22, 8, 14, 0.98), rgba(8, 36, 22, 0.98));
+  border-top-color: rgba(255, 215, 0, 0.28);
+}
+
+.xmas-lobby .freeplay-flyer-copy span {
+  color: #ffd56a;
+}
+
+.xmas-lobby .freeplay-claim-btn {
+  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.38);
+}
+
+.xmas-lobby .deposit-now-btn {
+  background: linear-gradient(180deg, #168a45 0%, #0c5a2e 100%);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  box-shadow: 0 8px 22px rgba(12, 90, 46, 0.45);
+}
+
+.xmas-lobby .lobby-feature-card {
+  background: linear-gradient(135deg, rgba(96, 14, 28, 0.5), rgba(8, 42, 26, 0.62));
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.xmas-lobby .lobby-feature-card .card-icon {
+  color: #ffd56a;
+}
+
+.xmas-lobby .recent-withdrawals-section {
+  background: rgba(8, 24, 18, 0.55);
+  border: 1px solid rgba(255, 215, 0, 0.22);
+}
+
+.xmas-lobby .referral-banner {
+  background: linear-gradient(135deg, rgba(110, 14, 26, 0.62), rgba(8, 46, 28, 0.62));
+  border-color: rgba(255, 215, 0, 0.35);
+}
+
+.xmas-lobby .referral-icon {
+  color: #ffd56a;
+}
+
+.xmas-lobby .share-btn {
+  background: linear-gradient(135deg, #c41e3a 0%, #e8b923 100%);
+  color: #1a0c10;
+  box-shadow: 0 4px 15px rgba(196, 30, 58, 0.35);
+}
+
+.xmas-lobby .lobby-section-header {
+  border-bottom-color: rgba(255, 215, 0, 0.22);
+}
+
+.xmas-lobby .game-card {
+  border: 1px solid rgba(255, 215, 0, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
 }
 
