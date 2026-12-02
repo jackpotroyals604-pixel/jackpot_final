@@ -839,10 +839,6 @@ export default function AuthPortal({
           </h2>
         </div>
 
-        <div className="xmas-poster">
-          <img src={CHRISTMAS_HOME_BG} alt="Christmas hall with ornaments, snow, and gold lights" />
-        </div>
-
         {/* Auth Card wrapper */}
         <article className="auth-card" id="auth-card">
           <div className="glow-border-layer"></div>
